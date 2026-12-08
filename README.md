@@ -2,9 +2,9 @@
 
 Windows x64 顺序光学设计工作台，采用 **Standalone Optics 自主优化算法**。直接打开支持的 Zemax 处方、追迹实光线、分析像差并按制造条件优化。可由 Python 或 AI 编写的程序在本机调用。
 
-v1.3.1 支持打开和另存 CODE V 的 SEQ、LEN 处方，并可将镜头另存为 Zemax ZMX。新版修正了逐波长主光线瞄准、探测器截光和光斑 D80 的边界计算。11 套镜头的同处方验证覆盖 33 个视场，包括复消色差显微物镜。[本版验证结果](https://github.com/wufansaber/optiwork-releases/releases/tag/v1.3.1)
+v1.4.0 新增 Huygens MTF。在 Analysis → Spot & MTF 中可选择 FFT 或 Huygens，分别设置瞳采样、像面采样和像素间距。Huygens 支持离线 CPU 计算和 OpenCL GPU 加速。[本版功能与实测结果](https://github.com/wufansaber/optiwork-releases/releases/tag/v1.4.0)
 
-**[下载 Windows 便携版（v1.3.1）](https://github.com/wufansaber/optiwork-releases/releases/download/v1.3.1/Optiwork-1.3.1-Windows-x64.zip)** · **[v1.0 配套 Python 客户端与示例](https://github.com/wufansaber/optiwork-releases/releases/download/v1.0.0/Optiwork-1.0-Python.zip)** · **[正式发布页与 SHA-256](https://github.com/wufansaber/optiwork-releases/releases/latest)**
+**[下载 Windows 便携版（v1.4.0）](https://github.com/wufansaber/optiwork-releases/releases/download/v1.4.0/Optiwork-1.4.0-Windows-x64.zip)** · **[v1.0 配套 Python 客户端与示例](https://github.com/wufansaber/optiwork-releases/releases/download/v1.0.0/Optiwork-1.0-Python.zip)** · **[正式发布页与 SHA-256](https://github.com/wufansaber/optiwork-releases/releases/latest)**
 
 ![Optiwork 1.0 中文宣传图](https://github.com/wufansaber/optiwork-releases/releases/download/v1.0.0/Optiwork-1.0-zh-CN.png)
 
@@ -24,7 +24,7 @@ Python 下载包的 `uv-projection/` 提供了镜头、248 nm 单波长示例材
 
 **同一支 21 片镜头的调焦实测。** 从示例处方的近轴像面出发，只允许共同像面在 ±0.10 mm 内移动。引导式调焦返回 **+5.38 µm**，三个等权视场的综合几何 RMS 光斑半径由 **2.994 µm 降至 1.902 µm（−36.5%）**。用每个视场 32 × 128 条光线独立加密重算，三个视场的光斑均减小。镜片曲率与镜组间距固定。这一结果对应本例的单变量有界调焦。
 
-- **实光线与衍射分析**。可按需查看点列图、FFT MTF、OPD 扇图、Zernike、逐面 Seidel、场曲、畸变和色差。FFT MTF 最高支持 1024 × 1024 瞳面网格。采样不足的视场会标出原因。
+- **实光线与衍射分析**。可按需查看点列图、FFT 或 Huygens MTF、OPD 扇图、Zernike、逐面 Seidel、场曲、畸变和色差。MTF 最高支持 1024 × 1024 瞳面网格。Huygens 还提供独立的像面网格，并显示采样和窗口诊断。
 - **Standalone Optics 优化引擎**。CPU 并行筛选候选处方；局部求解可联动曲率、厚度、气隙和像面，并对受支持的波前目标做加密采样复核。可实时查看 MF 变化，在预览中比较前后结果，再决定是否应用。开启加工审查后可按已设条件指出违规面并停止。在支持的波前筛选工况下可使用 CUDA。
 - **本地 Python / AI API**。桌面程序计算光学结果。外部脚本可打开镜头、设置参数、计算、提交优化任务并读取结果。命令行也接受 JSON 批处理。
 
