@@ -2,9 +2,9 @@
 
 Windows x64 顺序光学设计工作台，采用 **Standalone Optics 自主优化算法**。直接打开支持的 Zemax 处方、追迹实光线、分析像差并按制造条件优化。可由 Python 或 AI 编写的程序在本机调用。
 
-v1.3.0 可在固定片数下搜索不同结构与玻璃组合，选择光斑或波前优先，并在本机无人值守优化。
+v1.3.1 支持打开和另存 CODE V 的 SEQ、LEN 处方，并可将镜头另存为 Zemax ZMX。新版修正了逐波长主光线瞄准、探测器截光和光斑 D80 的边界计算。11 套镜头的同处方验证覆盖 33 个视场，包括复消色差显微物镜。[本版验证结果](https://github.com/wufansaber/optiwork-releases/releases/tag/v1.3.1)
 
-**[下载 Windows 便携版（v1.3.0）](https://github.com/wufansaber/optiwork-releases/releases/download/v1.3.0/Optiwork-1.3.0-Windows-x64.zip)** · **[v1.0 配套 Python 客户端与示例](https://github.com/wufansaber/optiwork-releases/releases/download/v1.0.0/Optiwork-1.0-Python.zip)** · **[正式发布页与 SHA-256](https://github.com/wufansaber/optiwork-releases/releases/latest)**
+**[下载 Windows 便携版（v1.3.1）](https://github.com/wufansaber/optiwork-releases/releases/download/v1.3.1/Optiwork-1.3.1-Windows-x64.zip)** · **[v1.0 配套 Python 客户端与示例](https://github.com/wufansaber/optiwork-releases/releases/download/v1.0.0/Optiwork-1.0-Python.zip)** · **[正式发布页与 SHA-256](https://github.com/wufansaber/optiwork-releases/releases/latest)**
 
 ![Optiwork 1.0 中文宣传图](https://github.com/wufansaber/optiwork-releases/releases/download/v1.0.0/Optiwork-1.0-zh-CN.png)
 
@@ -14,9 +14,11 @@ v1.3.0 可在固定片数下搜索不同结构与玻璃组合，选择光斑或�
 
 Python 下载包的 `uv-projection/` 提供了镜头、248 nm 单波长示例材料和复算说明。将示例 AGF 导入工作目录后，打开 `UVProjection-21.owx` 即可看三维光路。在 FFT MTF 中选择 512 × 512、0–2000 lp/mm，三个视场合计 **617,676 条入瞳光线**，本例全部透过。从 256 × 256 加密至 512 × 512，子午、弧矢 MTF 最大绝对变化小于 0.0037。此处采用标量 FFT 模型。Wavefront RMS 的 32 × 128 采样另可复算 12,288 条瞳面光线。[处方所据专利](https://patents.google.com/patent/US5831776A/en)
 
-## 从 Zemax 继续设计
+## 从 Zemax 或 CODE V 继续设计
 
 完整解压 Windows ZIP，运行 `Optiwork.exe`。通过 **File → Open** 直接打开顺序 `.zmx`，可载入独立的 `.mf` 评价函数；保存为 `.owx` 可继续编辑。支持范围以同轴顺序折射系统为主。遇到坐标断点等暂不能计算的特征，导入报告会说明原因。工程依赖的玻璃可从本机导入 AGF 到工作目录的 `Glasscat`。
+
+同一菜单也可打开 CODE V 镜头。文本 SEQ 可离线读取，二进制 LEN 的打开和另存需要本机可用的 CODE V 许可证。**File → Save As** 可以选择 SEQ、LEN 或 ZMX。请在 OWX 中保存评价函数、优化设置和工程图。
 
 ## 分析和优化
 
