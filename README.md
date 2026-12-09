@@ -1,38 +1,66 @@
-# Optiwork
+# Optiwork 光学设计工作台
 
-Windows x64 顺序光学设计工作台，采用 **Standalone Optics 自主优化算法**。直接打开支持的 Zemax 处方、追迹实光线、分析像差并按制造条件优化。可由 Python 或 AI 编写的程序在本机调用。
+Optiwork 是一款在 Windows 上离线运行的顺序成像光学设计软件。软件内置 Standalone Optics 优化引擎。你可以打开镜头处方，核对每一面的曲率、厚度和玻璃，在同一像面上比较各视场的光斑、波前和 MTF，再按自己的指标优化镜头。从同一份处方还能生成单片零件图和胶合组件图，导出 PDF、PNG 或可编辑 DXF。
 
-v1.4.0 新增 Huygens MTF。在 Analysis → Spot & MTF 中可选择 FFT 或 Huygens，分别设置瞳采样、像面采样和像素间距。Huygens 支持离线 CPU 计算和 OpenCL GPU 加速。[本版功能与实测结果](https://github.com/wufansaber/optiwork-releases/releases/tag/v1.4.0)
+**[下载 Optiwork v1.4.0 · Windows x64 便携版][win]**　[版本说明与 SHA-256 校验文件][v140]　[下载可直接练习的 266 nm 物镜示例][case266]
 
-**[下载 Windows 便携版（v1.4.0）](https://github.com/wufansaber/optiwork-releases/releases/download/v1.4.0/Optiwork-1.4.0-Windows-x64.zip)** · **[v1.0 配套 Python 客户端与示例](https://github.com/wufansaber/optiwork-releases/releases/download/v1.0.0/Optiwork-1.0-Python.zip)** · **[正式发布页与 SHA-256](https://github.com/wufansaber/optiwork-releases/releases/latest)**
+## 第一次打开镜头
 
-![Optiwork 1.0 中文宣传图](https://github.com/wufansaber/optiwork-releases/releases/download/v1.0.0/Optiwork-1.0-zh-CN.png)
+1. 完整解压 Windows ZIP，双击 `Optiwork.exe`。桌面追迹、像质分析和优化都在本机运行，无需连接云端模型。
+2. 在 **Optical Materials → Import Catalogs** 导入镜头配套的 AGF，再用 **File → Open** 打开处方。公开便携版自带 SCHOTT、CDGM、OHARA 三家的 CC0 参考数据。要复现其他软件的结果，先核对玻璃目录版本和各工作波长的折射率。[参考材料库来源][glass]
+3. 按 **F5** 重新追迹。在 **Image Quality** 中查看点列图、波前或 MTF。保留原处方作对照，另存 `.owx` 继续设计。Optiwork 支持读写其实现范围内的 Zemax `.zmx` 和 CODE V 文本 `.seq`。二进制 `.len` 的读写需要本机已授权的 CODE V。
 
-## 复算海报上的 21 片投影物镜
+## 355 nm 高 NA 物镜怎么从处方走到加工图？
 
-海报中的镜面位置和光线路径由 Optiwork 计算，颜色区分物方视场。该公开演示取自 Optiland 的 UVProjectionLens，原始资料为美国专利 US 5,831,776。演示采用物理光阑瞄准，物方视场取 0、12、24 mm，共 21 片、42 个折射面，工作波长为 248 nm，物方 NA 为 0.133。此例用于验证追迹和分析工作流。镜片外缘为光学通光包络。
+这支物镜把直径 **5 mm** 的物方视场放大到像面，名义倍率为 **−10×**，物方 **NA 0.60**。13 片镜片分为前、中、后三组，含 4 个偶次非球面，光学总长 849.99 mm。下图是 Optiwork 打开公开 F 版处方后的工作界面，五种颜色对应从轴上到 2.5 mm 边缘的五个物高。[最终处方与设计指标][uv355]
 
-Python 下载包的 `uv-projection/` 提供了镜头、248 nm 单波长示例材料和复算说明。将示例 AGF 导入工作目录后，打开 `UVProjection-21.owx` 即可看三维光路。在 FFT MTF 中选择 512 × 512、0–2000 lp/mm，三个视场合计 **617,676 条入瞳光线**，本例全部透过。从 256 × 256 加密至 512 × 512，子午、弧矢 MTF 最大绝对变化小于 0.0037。此处采用标量 FFT 模型。Wavefront RMS 的 32 × 128 采样另可复算 12,288 条瞳面光线。[处方所据专利](https://patents.google.com/patent/US5831776A/en)
+![Optiwork 中的 UV355 物镜三维光路、五个物高与逐面处方表](assets/cases/uv355-layout.png)
 
-## 从 Zemax 或 CODE V 继续设计
+| 用同一处方做什么 | 本例的设置与结果 |
+| --- | --- |
+| 查最差视场的波前 | Optiwork v1.2.0 按原处方的五个光谱通道、五个物高计算。每个场波组合取 32 × 128 个瞳点，共 102,400 条采样光线。去除活塞和倾斜后，这组采样中的最大 RMS 波前为 **0.04793 λ**。 |
+| 看全场像质 | 保持像面固定，查看点列图，再用 256 × 256 瞳采样绘制五个视场的 FFT MTF。原设计另用 Zemax 在 244 个视场点复核波前和光斑，报告的最坏 RMS 波前为 **0.04804 λ**。 |
+| 出零件图 | 在 **Manufacturing → Build Drawings** 按镜片生成 13 张图样，再用 **Export Drawings** 导出多页 PDF、逐片 PNG 和可编辑 DXF。图样供工程审查，制造公差及工艺要求由设计方和加工方确认。 |
 
-完整解压 Windows ZIP，运行 `Optiwork.exe`。通过 **File → Open** 直接打开顺序 `.zmx`，可载入独立的 `.mf` 评价函数；保存为 `.owx` 可继续编辑。支持范围以同轴顺序折射系统为主。遇到坐标断点等暂不能计算的特征，导入报告会说明原因。工程依赖的玻璃可从本机导入 AGF 到工作目录的 `Glasscat`。
+要复算，先取得与处方一致的 `C79-80` 和 `CAF2` 玻璃数据，再打开 F 版 ZMX。保留原文件的五个光谱通道及权重，其中实际波长为 354.990、355.000 和 355.010 nm。两组波前数字各自对应上表的视场网格。[下载 F 版 ZMX][zmx355] · [各视场图表与验证范围][uv355plots] · [查看第 5 片的 Optiwork 加工图界面](assets/cases/uv355-drawing.png)
 
-同一菜单也可打开 CODE V 镜头。文本 SEQ 可离线读取，二进制 LEN 的打开和另存需要本机可用的 CODE V 许可证。**File → Save As** 可以选择 SEQ、LEN 或 ZMX。请在 OWX 中保存评价函数、优化设置和工程图。
+## 266 nm 晶圆检测三物镜如何处理装配截光？
 
-## 分析和优化
+三路光轴以 −45°、0°、+45° 指向同一晶圆场点，共用 **4 mm 物方线视野**。每路 16 片，沿各自光轴从物面到首面顶点的距离为 30 mm，切边前物方 NA 为 0.700。前组为相邻镜筒留出安装空间后，中央通道实际通过的瞳面呈非圆形。
 
-**同一支 21 片镜头的调焦实测。** 从示例处方的近轴像面出发，只允许共同像面在 ±0.10 mm 内移动。引导式调焦返回 **+5.38 µm**，三个等权视场的综合几何 RMS 光斑半径由 **2.994 µm 降至 1.902 µm（−36.5%）**。用每个视场 32 × 128 条光线独立加密重算，三个视场的光斑均减小。镜片曲率与镜组间距固定。这一结果对应本例的单变量有界调焦。
+**先复算旋转母处方。** 解压示例，导入 `CH0DUV.agf`，打开 `UV266-CH0.owx` 并按 F5。示例使用原项目的熔融石英和氟化钙数据，已在 v1.4.0 空白工作目录中验证打开和追迹。[下载 OWX 与配套材料库][case266]
 
-- **实光线与衍射分析**。可按需查看点列图、FFT 或 Huygens MTF、OPD 扇图、Zernike、逐面 Seidel、场曲、畸变和色差。MTF 最高支持 1024 × 1024 瞳面网格。Huygens 还提供独立的像面网格，并显示采样和窗口诊断。
-- **Standalone Optics 优化引擎**。CPU 并行筛选候选处方；局部求解可联动曲率、厚度、气隙和像面，并对受支持的波前目标做加密采样复核。可实时查看 MF 变化，在预览中比较前后结果，再决定是否应用。开启加工审查后可按已设条件指出违规面并停止。在支持的波前筛选工况下可使用 CUDA。
-- **本地 Python / AI API**。桌面程序计算光学结果。外部脚本可打开镜头、设置参数、计算、提交优化任务并读取结果。命令行也接受 JSON 批处理。
+**再看装配后的实瞳。** 原项目交付包提供封装参数、实瞳复现脚本和三维模型。按实际通光区域计算，中央通道在 266 nm、101 个视场点中的最坏 RMS 波前为 **0.05405 λ**。在像方 100 lp/mm，弧矢和子午方向的全场最低光学 MTF 分别为 **0.532、0.698**。两侧通道的验收项目为通光、接缝和装配干涉。[三路装配图与交付包][uv266] · [中央通道像质和装配验收报告][uv266report]
 
-## 用 Python 计算一张波前图
+## 248 nm 投影物镜只调焦，光斑能缩小多少？
 
-解压 Python 客户端 ZIP，在 **Tools → Python / AI API** 启动服务。以下脚本使用工作目录中的端点文件和自己的镜头路径。API 独立会话可与桌面同时使用。
+这个 21 片、42 个折射面的公开案例改编自 Optiland 的 UVProjectionLens。物方 NA 为 0.133，三个物高为 0、12、24 mm。适合第一次使用优化器时复现，因为只需改变共同像面的位置。[示例文件与 Python 客户端][py] · [原始处方所据专利][patent]
 
-要直接复算随包物镜，可从解压目录运行 `python wavefront.py "你的工作目录/Config/api-endpoint.json"`。此命令会将随包的示例 AGF 导入当前工作目录。
+1. 从示例包的 `uv-projection/Glasscat` 导入 `PROJECTION.AGF`，打开 `UVProjection-21.owx`。
+2. 在 **Optimization → Find Best Focus** 设置像面搜索半范围 0.10 mm、迭代 24 次，运行预览。各镜面的曲率、厚度和镜组间距保持固定。
+3. 本例像面移动 **+5.38 µm**。以三个视场的质心 RMS 光斑半径计算等权均方根，结果由 **2.994 µm 降至 1.902 µm**，缩小 **36.5%**。可用 32 × 128 的瞳采样逐场复核，边缘视场由 4.467 µm 降至 2.871 µm。
+
+## 如何选择优化目标？
+
+- **已有结构精修**。指定可变曲率、厚度、空气间隔或镜组位置，设置参数边界和评价函数，预览优化前后的处方及像质，再决定是否应用。
+- **固定片数寻找新结构**。在 **Fixed Lens Count Search** 中允许更换玻璃、改变曲率、厚度、气隙和分组。**Spot first** 优先压低最差视场的多色 RMS 光斑半径（µm）。**Wavefront first** 优先压低各视场、各波长中的最大 RMS 波前（λ）。两项指标都重要时，可以为另一项设置上限，防止改善一项时另一项超标。
+- **无人值守优化**。开启 **Run unattended**，填写目标值、时间预算或最大轮数。局部搜索停滞时可更换起点并保留已验证的最好处方。达到目标或用完预算后，可检查结果并恢复已保存的任务。支持的光斑候选粗筛可用 CUDA，最终候选由 CPU 加密追迹复核。[优化策略与停止条件][v130]
+
+## 宽视场 Huygens MTF 的三软件对照
+
+A_005 宽视场镜头在 **40° 视场、486 nm、像方 10 lp/mm** 的弧矢 MTF 如下。三款软件使用同一处方、材料和像面。Optiwork 与 Zemax 的 Huygens 设置均为 1024 × 1024 瞳采样、512 × 512 像面采样，像素间距 1.25 µm。
+
+| Optiwork v1.4.0 Huygens | Zemax Huygens | CODE V 原生衍射 MTF |
+| ---: | ---: | ---: |
+| 0.20669 | 0.21390 | 0.20801 |
+
+自备 A_005 处方时，可在 **Image Quality → Spot & MTF → MTF** 将方法切到 **Huygens**，按上述条件复算。CPU 和 OpenCL GPU 均可离线运行，GPU 加速子波的网格累加。版本说明另列有采样和像面窗口诊断、CPU/GPU 计时及直接求和对照。[Huygens 验证数据][v140]
+
+## 工程与自动化接口
+
+Optiwork 主要处理同轴顺序折射系统。按项目需要可查看光线扇形图、场曲、畸变、Zernike 或 Seidel 像差。同轴球面系统可对曲率、厚度和空气间隔做公差灵敏度及蒙特卡洛分析。跨软件核对波前时，还需统一参考球、去倾斜方式、瞳采样和谱权重。含多色 `OPDX` 的评价函数请核对共同倾斜参考的定义。[处方交换与跨软件验证][v131]
+
+批量分析可在 **Tools → Python / AI API** 启动本地接口。便携版的 `_internal/python-client` 中包含 Python 客户端。也可用 `Optiwork.exe --api-schema --api-output schema.json` 导出当前接口定义。下面的例子打开自己的镜头，计算轴上波前图。
 
 ```python
 from pathlib import Path
@@ -40,21 +68,29 @@ from optiwork_api import Client
 
 workspace = Path("OptiworkData").resolve()
 client = Client.from_info(workspace / "Config" / "api-endpoint.json")
-s = client.new_session()
+session = client.new_session()
 try:
-    s.open(Path("my-lens.zmx").resolve())
-    result = s.image_quality("wavefront_map", {"fieldIndex": 0})
-    print(result["data"]["computed"])
+    session.open(Path("my-lens.zmx").resolve())
+    wavefront = session.image_quality("wavefront_map", {"fieldIndex": 0})
+    print(wavefront["data"]["computed"])
 finally:
-    s.close()
+    session.close()
 ```
 
-命令 `Optiwork.exe --api-schema --api-output schema.json` 可导出机器可读的接口说明，供 AI 编写脚本或接入自动化流程。端点文件含当前会话的本地凭据，请保留在自己的电脑上。
+[下载 v1.4.0 OpenAPI 文件][schema] · [带脚本的波前示例][py] · [历史版本与下载][releases]
 
-## 工程适用范围
-
-公差模块面向同轴球面系统的半径、曲率、厚度和空气间隔。偏心和倾斜装调不在此版本的良率估算范围内。加工图支持单片和胶合双片、中文 GB 与英文 ISO 版式，以及 PDF、PNG 和可编辑 DXF；制造参数由设计方与加工方确认。
-
-公开便携包提供三家厂商的 **CC0 参考玻璃数据**，来源为 [refractiveindex.info 数据库](https://github.com/polyanskiy/refractiveindex.info-database)。需要与已有 Zemax 工程逐波长对照时，请导入该工程使用的准确 AGF 版本。
-
-新建及导入 MF 的逐光线 OPD 使用主光线减采样光线的符号。对多色 `OPDX`，Optiwork 使用自己定义的共同物理倾斜拟合；比较 Zemax MF 时，应同时核对各点参考和权重。软件会对相应的原生复算范围给出说明。
+[win]: https://github.com/wufansaber/optiwork-releases/releases/download/v1.4.0/Optiwork-1.4.0-Windows-x64.zip
+[v140]: https://github.com/wufansaber/optiwork-releases/releases/tag/v1.4.0
+[case266]: https://github.com/wufansaber/optiwork-releases/raw/refs/heads/main/examples/UV266-Optiwork.zip
+[glass]: https://github.com/polyanskiy/refractiveindex.info-database
+[uv355]: https://github.com/wufansaber/objective-lens/blob/66541d89c6a1beb444238373b791b52578479638/README.md
+[zmx355]: https://github.com/wufansaber/objective-lens/raw/66541d89c6a1beb444238373b791b52578479638/UV355_5mm_final/UV355_13ELEMENT_849p99_5MM_ENGINEERING.zmx
+[uv355plots]: https://github.com/wufansaber/standalone-optics/tree/v1.0.0/examples/uv355-5mm
+[uv266]: https://github.com/wufansaber/objective-lens/tree/66541d89c6a1beb444238373b791b52578479638/exports/UV266_4mm_NA070_WD30
+[uv266report]: https://github.com/wufansaber/objective-lens/blob/66541d89c6a1beb444238373b791b52578479638/exports/UV266_4mm_NA070_WD30/交付/验收报告.md
+[py]: https://github.com/wufansaber/optiwork-releases/releases/download/v1.0.0/Optiwork-1.0-Python.zip
+[patent]: https://patents.google.com/patent/US5831776A/en
+[v130]: https://github.com/wufansaber/optiwork-releases/releases/tag/v1.3.0
+[v131]: https://github.com/wufansaber/optiwork-releases/releases/tag/v1.3.1
+[schema]: https://github.com/wufansaber/optiwork-releases/releases/download/v1.4.0/Optiwork-1.4.0-API-Schema.json
+[releases]: https://github.com/wufansaber/optiwork-releases/releases
