@@ -2,7 +2,7 @@
 
 Optiwork 是一款在 Windows 上离线运行的顺序成像光学设计软件。软件内置 Standalone Optics 优化引擎。你可以打开镜头处方，核对每一面的曲率、厚度和玻璃，在同一像面上比较各视场的光斑、波前和 MTF，再按自己的指标优化镜头。从同一份处方还能生成单片零件图和胶合组件图，导出 PDF、PNG 或可编辑 DXF。
 
-**[下载 Optiwork v1.4.0 · Windows x64 便携版][win]**　[版本说明与 SHA-256 校验文件][v140]　[下载可直接练习的 266 nm 物镜示例][case266]
+**[下载 Optiwork v1.4.1 · Windows x64 便携版][win]**　[版本说明与 SHA-256 校验文件][v141]　[下载可直接练习的 266 nm 物镜示例][case266]
 
 ## 第一次打开镜头
 
@@ -77,9 +77,10 @@ finally:
     session.close()
 ```
 
-[下载 v1.4.0 OpenAPI 文件][schema] · [带脚本的波前示例][py] · [历史版本与下载][releases]
+[下载 v1.4.1 OpenAPI 文件][schema] · [带脚本的波前示例][py] · [历史版本与下载][releases]
 
-[win]: https://github.com/wufansaber/optiwork-releases/releases/download/v1.4.0/Optiwork-1.4.0-Windows-x64.zip
+[win]: https://github.com/wufansaber/optiwork-releases/releases/download/v1.4.1/Optiwork-1.4.1-Windows-x64.zip
+[v141]: https://github.com/wufansaber/optiwork-releases/releases/tag/v1.4.1
 [v140]: https://github.com/wufansaber/optiwork-releases/releases/tag/v1.4.0
 [case266]: https://github.com/wufansaber/optiwork-releases/raw/refs/heads/main/examples/UV266-Optiwork.zip
 [glass]: https://github.com/polyanskiy/refractiveindex.info-database
@@ -92,5 +93,5 @@ finally:
 [patent]: https://patents.google.com/patent/US5831776A/en
 [v130]: https://github.com/wufansaber/optiwork-releases/releases/tag/v1.3.0
 [v131]: https://github.com/wufansaber/optiwork-releases/releases/tag/v1.3.1
-[schema]: https://github.com/wufansaber/optiwork-releases/releases/download/v1.4.0/Optiwork-1.4.0-API-Schema.json
+[schema]: https://github.com/wufansaber/optiwork-releases/releases/download/v1.4.1/Optiwork-1.4.1-API-Schema.json
 [releases]: https://github.com/wufansaber/optiwork-releases/releases
