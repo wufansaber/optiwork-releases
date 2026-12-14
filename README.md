@@ -2,7 +2,15 @@
 
 Optiwork 是一款在 Windows 上离线运行的顺序成像光学设计软件。软件内置 Standalone Optics 优化引擎。你可以打开镜头处方，核对每一面的曲率、厚度和玻璃，在同一像面上比较各视场的光斑、波前和 MTF，再按自己的指标优化镜头。从同一份处方还能生成单片零件图和胶合组件图，导出 PDF、PNG 或可编辑 DXF。
 
-**[下载 Optiwork v1.4.4 · Windows x64 便携版][win]**　[版本说明与 SHA-256 校验文件][v144]　[下载可直接练习的 266 nm 物镜示例][case266]
+**[下载 Optiwork v1.4.5 · Windows x64 便携版][win]**　[版本说明与 SHA-256 校验文件][v145]　[下载可直接练习的 266 nm 物镜示例][case266]
+
+## v1.4.5 公差分析与凸球面承靠审查
+
+在 **Tolerance Analysis** 的 **Sampling and Common Compensation** 中选择像面基准。选择固定像面后，末段空气隙抵消轴向误差的累积量。若选择 **Single lens**，可以指定执行器步距。使用 **联合限值** 时，程序用同一个补偿位置控制已启用的波前、光斑和像点漂移相对各自上限的最大比值。
+
+在 **Acceptance Limits** 分别输入轴上与全场 RMS 波前上限。误差表最多支持 256 行，蒙特卡罗最多运行 2,000 次。结果区提供 95% Wilson 区间、各项超限次数和补偿到限统计。无效试次也计入总数。建议先运行小批量样本确认误差分布与补偿范围。
+
+在 **Manufacturing → Review Manufacturing** 查看已声明的凸球面锥座接触圈和径向余量。制造策略中的 `tangent_seats` 可用于保留球面、在金属座上加工锥面的方案。该检查不覆盖整机装入路径与预紧应力。
 
 ## v1.4.4 制造审查和公差分析
 
@@ -83,10 +91,10 @@ finally:
     session.close()
 ```
 
-[下载 v1.4.4 OpenAPI 文件][schema] · [带脚本的波前示例][py] · [历史版本与下载][releases]
+[下载 v1.4.5 OpenAPI 文件][schema] · [带脚本的波前示例][py] · [历史版本与下载][releases]
 
-[win]: https://github.com/wufansaber/optiwork-releases/releases/download/v1.4.4/Optiwork-1.4.4-Windows-x64.zip
-[v144]: https://github.com/wufansaber/optiwork-releases/releases/tag/v1.4.4
+[win]: https://github.com/wufansaber/optiwork-releases/releases/download/v1.4.5/Optiwork-1.4.5-Windows-x64.zip
+[v145]: https://github.com/wufansaber/optiwork-releases/releases/tag/v1.4.5
 [v140]: https://github.com/wufansaber/optiwork-releases/releases/tag/v1.4.0
 [case266]: https://github.com/wufansaber/optiwork-releases/raw/refs/heads/main/examples/UV266-Optiwork.zip
 [glass]: https://github.com/polyanskiy/refractiveindex.info-database
@@ -99,5 +107,5 @@ finally:
 [patent]: https://patents.google.com/patent/US5831776A/en
 [v130]: https://github.com/wufansaber/optiwork-releases/releases/tag/v1.3.0
 [v131]: https://github.com/wufansaber/optiwork-releases/releases/tag/v1.3.1
-[schema]: https://github.com/wufansaber/optiwork-releases/releases/download/v1.4.4/Optiwork-1.4.4-API-Schema.json
+[schema]: https://github.com/wufansaber/optiwork-releases/releases/download/v1.4.5/Optiwork-1.4.5-API-Schema.json
 [releases]: https://github.com/wufansaber/optiwork-releases/releases
